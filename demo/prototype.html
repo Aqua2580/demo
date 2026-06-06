@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI用药伴侣 — 交互原型Demo</title>
+<style>
+:root{--red:#E53935;--red-l:#FF6F61;--green:#43A047;--warn:#FFA000;--blue:#1976D2;--bg:#F0F0F0;--card:#FFF;--txt:#212121;--txt2:#616161;--bdr:#E0E0E0;--sh:0 4px 24px rgba(0,0,0,.12)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);min-height:100vh;padding:0}
+.container{display:flex;gap:40px;align-items:flex-start;max-width:900px;margin:24px auto}
+
+/* Phone */
+.phone{width:375px;background:#000;border-radius:40px;padding:12px;box-shadow:var(--sh)}
+.screen{background:#fff;border-radius:30px;min-height:680px;overflow:hidden;display:flex;flex-direction:column}
+.notch{width:110px;height:26px;background:#000;border-radius:0 0 16px 16px;margin:0 auto}
+.sbar{display:flex;justify-content:space-between;padding:3px 22px;font-size:11px;font-weight:600;color:#333}
+.hdr{background:var(--red);color:#fff;padding:14px 18px;text-align:center}
+.hdr h3{font-size:17px;font-weight:700}
+.body{flex:1;overflow-y:auto;padding:14px}
+.nav{display:flex;border-top:1px solid var(--bdr);background:#fff}
+.nav-i{flex:1;text-align:center;padding:8px 0;font-size:10px;color:var(--txt2);cursor:pointer;transition:.2s}
+.nav-i.on{color:var(--red);font-weight:600}
+.nav-ico{font-size:20px;display:block;margin-bottom:1px}
+
+/* Common */
+.s{display:none}.s.on{display:block}
+.greet{font-size:20px;font-weight:700;margin-bottom:3px}
+.greet-sub{font-size:13px;color:var(--txt2);margin-bottom:16px}
+.qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.qa-card{background:linear-gradient(135deg,#FFF5F5,#FFEBEE);border-radius:14px;padding:16px 12px;text-align:center;cursor:pointer;transition:transform .2s;border:1px solid #FFCDD2}
+.qa-card:hover{transform:scale(1.03)}
+.qa-ico{font-size:32px;margin-bottom:6px}
+.qa-lbl{font-size:13px;font-weight:600}
+.qa-dsc{font-size:10px;color:var(--txt2);margin-top:3px}
+.sec-t{font-size:15px;font-weight:700;margin:16px 0 10px}
+
+/* Med card */
+.mc{background:#fff;border:1px solid var(--bdr);border-radius:14px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.mi{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.mn{font-size:14px;font-weight:600}.md{font-size:11px;color:var(--txt2)}
+.mt{font-size:12px;font-weight:600;color:var(--red)}
+.ms{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px}
+.ms.ok{background:#E8F5E9;color:var(--green)}.ms.wt{background:#FFF3E0;color:var(--warn)}
+
+/* Scan */
+.scan-box{background:#000;border-radius:14px;height:240px;margin-bottom:14px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.scan-ol{position:absolute;inset:0;border:3px solid var(--red);border-radius:14px;margin:36px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.scan-ln{position:absolute;left:36px;right:36px;height:2px;background:var(--red);top:36px;animation:scanM 2s infinite}
+@keyframes scanM{0%{top:36px}100%{top:calc(100% - 36px)}}
+.scan-txt{color:#aaa;font-size:13px;z-index:1}
+.sr{background:#F5F5F5;border-radius:10px;padding:14px;margin-bottom:10px}
+.sr-t{font-weight:700;font-size:14px;margin-bottom:6px}
+.sri{font-size:12px;padding:5px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between}
+.sri:last-child{border-bottom:none}
+.srl{color:var(--txt2)}.srv{font-weight:600}
+
+/* Buttons */
+.btn-go{background:var(--green);color:#fff;border:none;border-radius:18px;padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer;flex:1;transition:.2s}
+.btn-go:hover{background:#388E3C}
+.btn-skip{background:transparent;color:var(--txt2);border:1px solid var(--bdr);border-radius:18px;padding:10px 14px;font-size:12px;cursor:pointer}
+
+/* Reminder */
+.rc{background:linear-gradient(135deg,#E3F2FD,#BBDEFB);border-radius:14px;padding:18px;margin-bottom:14px;text-align:center}
+.rt{font-size:38px;font-weight:800;color:var(--blue)}
+.rl{font-size:13px;color:var(--txt2);margin-top:3px}
+.rm{background:#fff;border-radius:10px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.rmi{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.rmn{font-size:13px;font-weight:600}.rmd{font-size:11px;color:var(--txt2)}
+
+/* Chat */
+.cbox{display:flex;flex-direction:column;gap:10px}
+.bub{max-width:85%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.6}
+.bu{background:var(--red);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.ba{background:#F5F5F5;color:var(--txt);align-self:flex-start;border-bottom-left-radius:4px}
+.cbar{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--bdr)}
+.cin{flex:1;border:1px solid var(--bdr);border-radius:18px;padding:9px 14px;font-size:13px;outline:none}
+.cin:focus{border-color:var(--red)}
+.csnd{background:var(--red);color:#fff;border:none;border-radius:50%;width:36px;height:36px;font-size:16px;cursor:pointer;transition:.2s}
+.csnd:hover{background:var(--red-l)}
+
+/* Box */
+.bg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bc{background:#fff;border:1px solid var(--bdr);border-radius:14px;padding:14px;text-align:center}
+.bi{font-size:32px;margin-bottom:6px}
+.bn{font-size:12px;font-weight:600}.bs{font-size:10px;color:var(--txt2);margin-top:2px}
+.br{font-size:10px;color:var(--red);margin-top:4px;font-weight:600}
+.bb{height:3px;background:#eee;border-radius:2px;margin-top:4px;overflow:hidden}
+.bf{height:100%;border-radius:2px}
+
+/* Family */
+.fc{background:#fff;border-radius:10px;padding:14px;margin-bottom:10px;border:1px solid var(--bdr)}
+.fr{display:flex;align-items:center;gap:10px}
+.fa{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+.fn{font-weight:600;font-size:13px}.frole{font-size:11px;color:var(--txt2)}
+
+/* Alert boxes */
+.warn{background:#FFEBEE;border-radius:10px;padding:12px;font-size:12px;margin-top:10px}
+.info{background:#E8F5E9;border-radius:10px;padding:12px;font-size:12px;margin-top:10px}
+.tip{background:#FFF8E1;border-radius:10px;padding:12px;font-size:12px;margin-top:14px}
+
+/* Side controls */
+.ctrl{width:280px}
+.cb{display:block;width:100%;padding:12px 16px;margin-bottom:8px;background:#fff;border:2px solid var(--bdr);border-radius:12px;cursor:pointer;text-align:left;font-size:14px;font-weight:500;transition:.2s}
+.cb:hover{border-color:var(--red);background:#FFF5F5}
+.cb.on{border-color:var(--red);background:#FFF5F5}
+.cdesc{background:#fff;border-radius:16px;padding:20px;box-shadow:var(--sh);margin-top:12px}
+.cdesc h4{font-size:15px;margin-bottom:6px;color:var(--red)}
+.cdesc p{font-size:13px;color:var(--txt2);line-height:1.7}
+
+/* Header bar */
+.top-bar{background:var(--red);color:#fff;padding:16px 24px;text-align:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.top-bar h1{font-size:22px;font-weight:700}
+.top-bar p{font-size:13px;opacity:.85;margin-top:4px}
+
+@media(max-width:768px){
+  .container{flex-direction:column;align-items:center}
+  .ctrl{width:375px}
+}
+</style>
+</head>
+<body>
+<div style="width:100%">
+<div class="top-bar">
+<h1>&#128138; 华润三九 AI用药伴侣 — 交互原型</h1>
+<p>点击按钮或底部导航切换页面，体验完整交互流程</p>
+</div>
+<div class="container">
+<!-- PHONE -->
+<div class="phone"><div class="screen">
+<div class="notch"></div>
+<div class="sbar"><span>9:41</span><span>&#128246; &#128267;</span></div>
+<div class="hdr"><h3 id="sTitle">&#128138; AI用药伴侣</h3></div>
+<div class="body">
+
+<!-- HOME -->
+<div class="s on" id="s-home">
+<div class="greet">早上好，张阿姨 &#128075;</div>
+<div class="greet-sub">今天有 3 种药需要服用</div>
+<div class="qa-grid">
+<div class="qa-card" onclick="go('scan')"><div class="qa-ico">&#128248;</div><div class="qa-lbl">拍照用药</div><div class="qa-dsc">扫描药品添加计划</div></div>
+<div class="qa-card" onclick="go('qa')"><div class="qa-ico">&#128172;</div><div class="qa-lbl">用药问答</div><div class="qa-dsc">AI智能解答疑问</div></div>
+</div>
+<div class="sec-t">&#9200; 今日用药计划</div>
+<div class="mc"><div class="mi" style="background:#E3F2FD">&#128138;</div><div style="flex:1"><div class="mn">阿托伐他汀钙片</div><div class="md">20mg &times; 1片 &middot; 晚餐后</div></div><div class="mt">18:00</div><div class="ms wt">&#9203;</div></div>
+<div class="mc"><div class="mi" style="background:#FFF3E0">&#128138;</div><div style="flex:1"><div class="mn">硝苯地平控释片</div><div class="md">30mg &times; 1片 &middot; 早餐后</div></div><div class="mt">08:00</div><div class="ms ok">&#10003;</div></div>
+<div class="mc"><div class="mi" style="background:#E8F5E9">&#128138;</div><div style="flex:1"><div class="mn">二甲双胍缓释片</div><div class="md">500mg &times; 1片 &middot; 午餐后</div></div><div class="mt">12:30</div><div class="ms ok">&#10003;</div></div>
+</div>
+
+<!-- SCAN -->
+<div class="s" id="s-scan">
+<div class="scan-box"><div class="scan-ol"></div><div class="scan-ln"></div><div class="scan-txt">&#128247; 将药品包装对准框内</div></div>
+<div class="sr"><div class="sr-t">&#9989; AI识别结果</div>
+<div class="sri"><span class="srl">药品名称</span><span class="srv">阿托伐他汀钙片</span></div>
+<div class="sri"><span class="srl">规格</span><span class="srv">20mg/片</span></div>
+<div class="sri"><span class="srl">生产厂家</span><span class="srv">华润三九医药</span></div>
+<div class="sri"><span class="srl">用法用量</span><span class="srv">每日1次，每次1片</span></div>
+<div class="sri"><span class="srl">建议服用时间</span><span class="srv">晚餐后</span></div>
+</div>
+<div style="display:flex;gap:8px"><button class="btn-go" onclick="go('home')">&#9989; 添加到电子药箱</button><button class="btn-skip">&#128260; 重拍</button></div>
+</div>
+
+<!-- REMINDER -->
+<div class="s" id="s-reminder">
+<div class="rc"><div class="rt">18:00</div><div class="rl">用药时间到了 &#128138;</div></div>
+<div class="rm"><div class="rmi" style="background:#E3F2FD">&#128138;</div><div><div class="rmn">阿托伐他汀钙片</div><div class="rmd">20mg &times; 1片 &middot; 晚餐后服用</div></div></div>
+<div style="display:flex;gap:8px;margin-top:14px"><button class="btn-go" style="padding:12px;font-size:14px" onclick="confirmMed()">&#9989; 已服药</button><button class="btn-skip" style="padding:12px">&#9200; 10分钟后提醒</button></div>
+<div class="tip"><strong>&#9888;&#65039; 温馨提示</strong><br>他汀类药物建议在晚餐后服用，胆固醇合成在夜间最活跃。请避免与葡萄柚汁同服。</div>
+<div id="remResult"></div>
+</div>
+
+<!-- QA -->
+<div class="s" id="s-qa">
+<div class="cbox" id="chatBox">
+<div class="bub ba">您好！我是AI用药助手 &#129302;<br>有任何用药问题都可以问我：<br>&#8226; 这个药怎么吃？<br>&#8226; 两个药能一起吃吗？<br>&#8226; 出现不舒服怎么办？</div>
+<div class="bub bu">我吃的阿托伐他汀和二甲双胍能一起吃吗？</div>
+<div class="bub ba"><strong>可以一起服用</strong>，目前没有发现这两种药物存在明显的相互作用。<br><br>&#128203; <strong>建议：</strong><br>&#8226; 阿托伐他汀建议<strong>晚餐后</strong>服用<br>&#8226; 二甲双胍建议<strong>随餐服用</strong><br>&#8226; 两者可安排在同一餐后服用<br><br>&#9888;&#65039; 如出现肌肉酸痛、乏力，请及时就医。<br><br><span style="font-size:10px;color:#999">&#128214; 参考：《中国药典》2020版</span></div>
+</div>
+<div class="cbar"><input class="cin" placeholder="输入您的用药问题..." id="chatIn" onkeydown="if(event.key==='Enter')sendMsg()"><button class="csnd" onclick="sendMsg()">&#10148;</button></div>
+</div>
+
+<!-- BOX -->
+<div class="s" id="s-box">
+<div style="text-align:center;margin-bottom:14px"><div style="font-size:44px">&#128230;</div><div style="font-size:15px;font-weight:700;margin-top:6px">我的电子药箱</div><div style="font-size:12px;color:var(--txt2)">共 4 种药品在管理中</div></div>
+<div class="bg">
+<div class="bc"><div class="bi">&#128138;</div><div class="bn">阿托伐他汀</div><div class="bs">20mg/片 &middot; 28片</div><div class="br">剩余 18 片</div><div class="bb"><div class="bf" style="width:64%;background:var(--green)"></div></div></div>
+<div class="bc"><div class="bi">&#128138;</div><div class="bn">硝苯地平</div><div class="bs">30mg/片 &middot; 30片</div><div class="br">剩余 8 片 &#9888;&#65039;</div><div class="bb"><div class="bf" style="width:27%;background:var(--warn)"></div></div></div>
+<div class="bc"><div class="bi">&#128138;</div><div class="bn">二甲双胍</div><div class="bs">500mg/片 &middot; 60片</div><div class="br">剩余 42 片</div><div class="bb"><div class="bf" style="width:70%;background:var(--green)"></div></div></div>
+<div class="bc"><div class="bi">&#128138;</div><div class="bn">阿司匹林</div><div class="bs">100mg/片 &middot; 30片</div><div class="br">剩余 3 片 &#9888;&#65039;</div><div class="bb"><div class="bf" style="width:10%;background:var(--red)"></div></div></div>
+</div>
+<div class="warn"><strong>&#128276; 续药提醒</strong><br>硝苯地平和阿司匹林即将用完，建议尽快补充。</div>
+</div>
+
+<!-- FAMILY -->
+<div class="s" id="s-family">
+<div style="text-align:center;margin-bottom:16px"><div style="font-size:44px">&#128104;&#8205;&#128105;&#8205;&#128103;</div><div style="font-size:15px;font-weight:700;margin-top:6px">家人协同</div><div style="font-size:12px;color:var(--txt2)">让关心跨越距离</div></div>
+<div class="fc"><div class="fr"><div class="fa" style="background:#E3F2FD">&#128105;</div><div><div class="fn">女儿 &middot; 张小玲</div><div class="frole">查看报告 &middot; 接收未服药提醒</div></div></div>
+<div style="background:#F5F5F5;border-radius:8px;padding:10px;font-size:12px;margin-top:10px">&#128202; <strong>本周服药率：92%</strong><br>&#9989; 已服药 13/14 次 &middot; &#9888;&#65039; 漏服 1 次（周三晚）</div></div>
+<div class="fc"><div class="fr"><div class="fa" style="background:#E8F5E9">&#128104;</div><div><div class="fn">儿子 &middot; 张明</div><div class="frole">查看用药报告</div></div></div></div>
+<div class="info"><strong>&#128274; 隐私设置</strong><br>您可控制家人看到的信息范围：用药记录、服药率、续药提醒等均可独立开关。</div>
+</div>
+
+</div>
+<div class="nav">
+<div class="nav-i on" onclick="go('home')"><span class="nav-ico">&#127968;</span>首页</div>
+<div class="nav-i" onclick="go('scan')"><span class="nav-ico">&#128248;</span>拍照</div>
+<div class="nav-i" onclick="go('reminder')"><span class="nav-ico">&#128276;</span>提醒</div>
+<div class="nav-i" onclick="go('qa')"><span class="nav-ico">&#128172;</span>问答</div>
+<div class="nav-i" onclick="go('box')"><span class="nav-ico">&#128230;</span>药箱</div>
+<div class="nav-i" onclick="go('family')"><span class="nav-ico">&#128104;&#8205;&#128105;&#8205;&#128103;</span>家人</div>
+</div></div></div>
+<!-- CONTROLS -->
+<div class="ctrl">
+<button class="cb on" onclick="go('home')">&#127968; 首页 &middot; 今日用药概览</button>
+<button class="cb" onclick="go('scan')">&#128248; 拍照识别 &middot; OCR + AI解析</button>
+<button class="cb" onclick="go('reminder')">&#128276; 用药提醒 &middot; 定时推送</button>
+<button class="cb" onclick="go('qa')">&#128172; 用药问答 &middot; AI智能对话</button>
+<button class="cb" onclick="go('box')">&#128230; 电子药箱 &middot; 库存管理</button>
+<button class="cb" onclick="go('family')">&#128104;&#8205;&#128105;&#8205;&#128103; 家人协同 &middot; 远程关怀</button>
+<div class="cdesc" id="cDesc">
+<h4>&#127968; 首页 &middot; 今日用药概览</h4>
+<p>首页以大字体、高对比度展示今日用药计划。采用卡片式布局，每种药品显示名称、剂量、服用时间和状态。顶部提供"拍照用药"和"用药问答"两个核心快捷入口。<br><br>设计要点：字体 &ge; 16px，色彩对比度 &ge; 4.5:1，单手可操作。</p>
+</div></div>
+
+</div></div>
+
+<script>
+var titles={home:'\uD83D\uDC8A AI用药伴侣',scan:'\uD83D\uDCF8 拍照用药',reminder:'\uD83D\uDD14 用药提醒',qa:'\uD83D\uDCAC 用药问答',box:'\uD83D\uDCE6 电子药箱',family:'\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67 家人协同'};
+var descs={
+home:{t:'\uD83C\uDFE0 首页 \u00B7 今日用药概览',d:'首页以大字体、高对比度展示今日用药计划。采用卡片式布局，每种药品显示名称、剂量、服用时间和状态。顶部提供拍照用药和用药问答两个快捷入口。<br><br>设计要点：字体 \u2265 16px，色彩对比度 \u2265 4.5:1，单手可操作。'},
+scan:{t:'\uD83D\uDCF8 拍照识别 \u00B7 OCR + AI解析',d:'用户拍摄药品包装，PaddleOCR 提取文字，LLM 结构化解析，匹配 NMPA 药品数据库。识别结果以卡片展示，一键确认添加到电子药箱。<br><br>技术链路：图像增强 \u2192 OCR \u2192 LLM结构化 \u2192 药品库匹配 \u2192 安全检查。'},
+reminder:{t:'\uD83D\uDD14 用药提醒 \u00B7 智能定时推送',d:'基于用药计划自动生成提醒。多通道递进：微信模板消息 \u2192 APP推送 \u2192 电话语音 \u2192 漏服通知家人。<br><br>特色：智能提醒时间、服药确认、10分钟延迟、副作用温馨提示。'},
+qa:{t:'\uD83D\uDCAC 用药问答 \u00B7 RAG + 知识图谱',d:'基于 RAG 架构的用药问答。检索层接入《中国药典》、NMPA说明书等权威数据源。低温度 LLM 确保准确性。<br><br>安全：回答附来源引用，高风险建议就医，急症触发120。'},
+box:{t:'\uD83D\uDCE6 电子药箱 \u00B7 智能库存管理',d:'可视化卡片展示在管药品，含名称、规格、剩余数量和库存进度条。库存低于阈值自动续药提醒。<br><br>扩展：用药记录导出、过期提醒、家庭药箱共享。'},
+family:{t:'\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67 家人协同 \u00B7 远程关怀',d:'子女绑定后查看用药报告，漏服时收到提醒。共享信息需用户授权，支持精细化权限。<br><br>理念：不是监控而是关怀，正向激励促进依从性。'}
+};
+function go(id){
+  document.querySelectorAll('.s').forEach(function(e){e.classList.remove('on')});
+  document.getElementById('s-'+id).classList.add('on');
+  document.getElementById('sTitle').textContent=titles[id];
+  var ids=['home','scan','reminder','qa','box','family'];
+  document.querySelectorAll('.nav-i').forEach(function(n,i){n.classList.toggle('on',ids[i]===id)});
+  document.querySelectorAll('.cb').forEach(function(b){b.classList.remove('on')});
+  var idx=ids.indexOf(id);
+  if(idx>=0)document.querySelectorAll('.cb')[idx].classList.add('on');
+  var d=descs[id];
+  document.getElementById('cDesc').innerHTML='<h4>'+d.t+'</h4><p>'+d.d+'</p>';
+}
+function confirmMed(){
+  var el=document.getElementById('remResult');
+  el.innerHTML='<div style="background:#E8F5E9;border-radius:10px;padding:12px;font-size:13px;margin-top:12px;text-align:center;color:#2E7D32;font-weight:600">\uD83C\uDF89 服药记录已保存！<br><span style="font-weight:400;font-size:11px">您已连续服药 7 天，继续保持！</span></div>';
+  event.target.textContent='\u2705 已确认';
+  event.target.style.background='#9E9E9E';
+  event.target.disabled=true;
+}
+function sendMsg(){
+  var input=document.getElementById('chatIn');
+  var box=document.getElementById('chatBox');
+  if(!input.value.trim())return;
+  var u=document.createElement('div');
+  u.className='bub bu';
+  u.textContent=input.value;
+  box.appendChild(u);
+  input.value='';
+  setTimeout(function(){
+    var a=document.createElement('div');
+    a.className='bub ba';
+    a.innerHTML='感谢您的提问！让我为您查一下 \uD83E\uDD14<br><br>建议您在下次复诊时咨询主治医生，以获得最准确的个性化建议。<br><br><span style="font-size:10px;color:#999">\uD83D\uDCD6 如有紧急情况，请拨打 120</span>';
+    box.appendChild(a);
+    box.scrollTop=box.scrollHeight;
+  },800);
+  box.scrollTop=box.scrollHeight;
+}
+</script>
+</body></html>
